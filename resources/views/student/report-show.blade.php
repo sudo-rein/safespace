@@ -25,6 +25,9 @@
                 <p><strong>Date of incident:</strong> {{ $incident->incident_date->format('M d, Y') }}</p>
                 <p><strong>Place:</strong> {{ $incident->location?->name }}</p>
                 <p><strong>Reported as:</strong> {{ $incident->report_mode === 'confidential' ? 'Confidential' : 'Named' }}</p>
+                @if ($incident->reporter_role)
+                    <p><strong>You reported as:</strong> {{ ucfirst($incident->reporter_role) }}</p>
+                @endif
                 <div>
                     <p class="font-semibold">What you reported</p>
                     <p class="whitespace-pre-line text-gray-700">{{ $incident->description }}</p>

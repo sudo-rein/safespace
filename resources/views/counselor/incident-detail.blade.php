@@ -93,6 +93,9 @@
                         <span class="ms-2 px-2 py-0.5 rounded-full bg-brand-700 text-white text-xs">Confidential</span>
                     @endif
                 </p>
+                @if ($incident->reporter_role)
+                    <p class="text-sm text-gray-700 mt-1"><strong>Reporting as:</strong> {{ ucfirst($incident->reporter_role) }}</p>
+                @endif
                 @if ($incident->report_mode === 'confidential')
                     <p class="text-xs text-red-700 mt-1">Do not disclose the reporter's identity to the parties involved.</p>
                 @endif

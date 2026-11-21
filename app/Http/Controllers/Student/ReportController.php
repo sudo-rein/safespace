@@ -34,6 +34,7 @@ class ReportController extends Controller
     {
         $data = $request->validate([
             'report_mode' => ['required', 'in:confidential,named'],
+            'reporter_role' => ['required', 'in:victim,witness'],
             'incident_date' => ['required', 'date', 'before_or_equal:today'],
             'incident_time' => ['nullable', 'date_format:H:i'],
             'location_id' => ['required', 'exists:locations,id'],
@@ -53,6 +54,7 @@ class ReportController extends Controller
                 'tracking_code' => TrackingCodeGenerator::generate(),
                 'reporter_user_id' => $request->user()->id,
                 'report_mode' => $data['report_mode'],
+                'reporter_role' => $data['reporter_role'],
                 'incident_date' => $data['incident_date'],
                 'location_id' => $data['location_id'],
                 'description' => $data['description'],

@@ -11,6 +11,26 @@
 
                 <p class="text-sm text-gray-600">Tell us what happened in your own words. You don't need to know what to call it.</p>
 
+                {{-- Reporter role --}}
+                <div>
+                    <p class="font-semibold text-ink">Are you the victim or a witness?</p>
+                    <label class="flex items-start mt-3 p-3 rounded-xl border border-brand-100 hover:bg-brand-50 cursor-pointer">
+                        <input type="radio" name="reporter_role" value="victim" required class="mt-1 text-brand-700 focus:ring-brand-500"
+                               @checked(old('reporter_role') === 'victim')>
+                        <span class="ms-3 text-sm text-gray-700">
+                            <strong class="text-ink">I am the victim</strong><br>This happened to me.
+                        </span>
+                    </label>
+                    <label class="flex items-start mt-2 p-3 rounded-xl border border-brand-100 hover:bg-brand-50 cursor-pointer">
+                        <input type="radio" name="reporter_role" value="witness" required class="mt-1 text-brand-700 focus:ring-brand-500"
+                               @checked(old('reporter_role') === 'witness')>
+                        <span class="ms-3 text-sm text-gray-700">
+                            <strong class="text-ink">I am a witness</strong><br>I saw this happen to someone else.
+                        </span>
+                    </label>
+                    <x-input-error :messages="$errors->get('reporter_role')" class="mt-2" />
+                </div>
+
                 {{-- Reporting mode --}}
                 <div>
                     <p class="font-semibold text-ink">How do you want to report?</p>

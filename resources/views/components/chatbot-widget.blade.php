@@ -1,17 +1,17 @@
-<div x-data="chatbot(@js(config('chatbot.suggestions')))" class="fixed bottom-4 right-4 z-50">
+<div x-data="chatbot(@js(config('chatbot.suggestions')))" class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50">
     <button @click="open = ! open"
             class="bg-brand-700 hover:bg-brand-600 text-white rounded-full px-5 py-3 shadow-lg text-sm font-semibold transition">
         <span x-text="open ? 'Close' : 'Ask SafeBot'"></span>
     </button>
 
     <div x-show="open" x-cloak
-         class="absolute bottom-14 right-0 w-80 sm:w-96 bg-white border border-brand-100 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+         class="absolute bottom-14 right-0 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white border border-brand-100 rounded-2xl shadow-xl flex flex-col overflow-hidden">
         <div class="px-4 py-3 bg-brand-700 text-white font-semibold text-sm">
-            SafeBot <span class="text-xs font-normal text-brand-200">(automated helper)</span>
+            SafeBot <span class="text-xs font-normal text-brand-200">(AI-powered helper)</span>
         </div>
 
-        <div class="p-3 space-y-2 overflow-y-auto text-sm" style="height: 20rem; overflow-anchor: none;" x-ref="log">
-            <div class="bg-brand-50 text-ink rounded-lg px-3 py-2">Hi! I can help you report, check your reports, and answer questions. Tap a question or type your own.</div>
+        <div class="p-3 space-y-2 overflow-y-auto text-sm" style="height: min(20rem, 55vh); overflow-anchor: none;" x-ref="log">
+            <div class="bg-brand-50 text-ink rounded-lg px-3 py-2">Hi! I'm SafeBot, an AI helper. Ask me anything about reporting, your reports, or bullying, in English or Filipino.</div>
             <div class="flex flex-wrap gap-2" x-show="messages.length === 0">
                 <template x-for="s in suggestions" :key="s">
                     <button type="button" @click="send(s)"
@@ -52,7 +52,7 @@
                 </div>
             </template>
 
-            <div x-show="typing" class="bg-brand-50 text-gray-500 rounded-lg px-3 py-2 text-xs">SafeBot is typing…</div>
+            <div x-show="typing" class="bg-brand-50 text-gray-500 rounded-lg px-3 py-2 text-xs flex items-center gap-1"><span class="animate-pulse">SafeBot is thinking</span><span class="animate-bounce">•</span><span class="animate-bounce" style="animation-delay:.15s">•</span><span class="animate-bounce" style="animation-delay:.3s">•</span></div>
         </div>
 
         <form @submit.prevent="send()" class="border-t border-brand-100 p-2 flex gap-2">
@@ -60,7 +60,7 @@
                    class="flex-1 border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-[11px] text-sm">
             <button class="bg-brand-700 hover:bg-brand-600 text-white rounded-[11px] px-3 text-sm font-semibold">Send</button>
         </form>
-        <p class="px-3 pb-2 text-[10px] text-gray-400">Not a person. Nothing you type here is saved.</p>
+        <p class="px-3 pb-2 text-[10px] text-gray-400">SafeBot is an AI, not a person, and can make mistakes. Do not type names or personal details. Nothing here is saved.</p>
     </div>
 </div>
 
@@ -83,7 +83,7 @@ function chatbot(suggestions) {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
                     },
-                    body: JSON.stringify({ message: text })
+                    body: JSON.stringify({ message: text, history: this.history() })
                 });
                 const d = await r.json();
                 this.messages.push({ id: ++this.n, from: 'bot', text: d.answer, hotlines: d.hotlines,
@@ -93,6 +93,10 @@ function chatbot(suggestions) {
             }
             this.typing = false;
             this.$nextTick(() => this.down());
+        },
+        history() {
+            return this.messages.slice(0, -1).filter(m => m.text && !m.crisis).slice(-6)
+                .map(m => ({ role: m.from === 'me' ? 'user' : 'assistant', content: m.text.slice(0, 600) }));
         },
         down() { this.$refs.log.scrollTop = this.$refs.log.scrollHeight; }
     }

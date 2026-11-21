@@ -18,7 +18,7 @@ return [
 
     // Each topic: keywords (lowercase, matched as words/phrases) and the answer.
    'suggestions' => ['How do I report?', 'Where are my reports?', 'Who can see my name?', 'What is bullying?'],
-
+    
 'topics' => [
     [
         'name' => 'how_to_report',
