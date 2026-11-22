@@ -56,6 +56,22 @@ $charts = [
     }
     
 
+    /** Live feed for the notification bell (polled by the page). */
+    public function notificationFeed(): \Illuminate\Http\JsonResponse
+    {
+        $user = auth()->user();
+
+        return response()->json([
+            'count' => $user->unreadNotifications()->count(),
+            'items' => $user->unreadNotifications()->latest()->take(5)->get()->map(fn ($n) => [
+                'url' => route('counselor.notifications.read', $n->id),
+                'message' => $n->data['message'] ?? '',
+                'urgent' => ($n->data['level'] ?? '') === 'urgent',
+                'when' => $n->created_at->diffForHumans(),
+            ])->values(),
+        ]);
+    }
+
     public function readNotification(string $id): \Illuminate\Http\RedirectResponse
 {
     $notification = auth()->user()->notifications()->findOrFail($id);

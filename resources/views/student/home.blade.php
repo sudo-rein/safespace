@@ -20,7 +20,8 @@
                         Report an incident
                     </a>
                     <a href="{{ route('student.reports.index') }}"
-                       class="inline-flex items-center px-5 py-2.5 rounded-[11px] border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition">
+                       class="inline-flex item
+                       s-center px-5 py-2.5 rounded-[11px] border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition">
                         My reports
                     </a>
                 </div>

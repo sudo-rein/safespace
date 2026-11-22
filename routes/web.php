@@ -76,6 +76,7 @@ Route::middleware(['auth', 'counselor'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/queue', [ReviewQueueController::class, 'index'])->name('queue');
+        Route::get('/notifications/feed', [DashboardController::class, 'notificationFeed'])->name('notifications.feed');
         Route::get('/notifications/{id}/read', [DashboardController::class, 'readNotification'])->name('notifications.read');
         Route::get('/incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
         Route::get('/incidents/{incident}/attachments/{attachment}', [IncidentController::class, 'attachment'])->name('incidents.attachment');

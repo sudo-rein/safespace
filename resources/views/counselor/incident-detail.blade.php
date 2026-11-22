@@ -67,6 +67,36 @@
                 @endif
             </div>
 
+            {{-- Pattern check (single incident vs repeated) --}}
+            @php
+                $pattern = app(\App\Services\IncidentPattern::class)->for($incident);
+                $box = match ($pattern['level']) {
+                    'pattern' => 'border-red-300 bg-red-50',
+                    'repeat' => 'border-amber-300 bg-amber-50',
+                    default => 'border-brand-100 bg-white',
+                };
+            @endphp
+            <div class="rounded-2xl border p-6 {{ $box }}">
+                <p class="font-semibold text-ink">Pattern check</p>
+                <p class="mt-1 text-ink"><strong>{{ $pattern['label'] }}</strong>
+                    <span class="text-sm text-gray-600">({{ $pattern['count'] }} {{ \Illuminate\Support\Str::plural('report', $pattern['count']) }}@if ($pattern['basis']) {{ $pattern['basis'] === 'aggressor' ? 'naming the same aggressor' : 'from the same student as the victim' }}@endif)</span>
+                </p>
+                @if ($pattern['reporter_says_repeated'] && $pattern['count'] === 1)
+                    <p class="text-sm text-gray-700 mt-1">The reporter says this has happened before, but no earlier reports are on file.</p>
+                @endif
+                @if ($pattern['related']->isNotEmpty())
+                    <ul class="mt-2 text-sm space-y-0.5">
+                        @foreach ($pattern['related'] as $r)
+                            <li>
+                                <a href="{{ route('counselor.incidents.show', $r->id) }}" class="text-brand-700 underline">{{ $r->tracking_code }}</a>
+                                <span class="text-gray-600">· {{ $r->incident_date->format('M d, Y') }} · {{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <p class="text-xs text-gray-500 mt-3">A guide only. {{ $pattern['threshold'] }} or more reports is flagged as a possible pattern. Names are matched as typed, so please verify the related reports. This does not change the severity level, and the counselor decides.</p>
+            </div>
+
             {{-- Report --}}
             <div class="bg-white rounded-2xl border border-brand-100 p-6 space-y-3 text-ink">
                 <p><strong>Status:</strong> {{ ucfirst(str_replace('_', ' ', $incident->status)) }}</p>
